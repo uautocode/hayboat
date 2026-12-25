@@ -1,0 +1,36 @@
+name: Upstream watch
+
+# Opens an issue when OpenCode has a new release or an advisory without a fix in our base version. It never merges,
+# builds or publishes. GitHub stops scheduled runs in a repository with no activity for 60 days.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-watch
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 tools/upstream-watch.py > "$RUNNER_TEMP/issues.json"
+          gh label create upstream --description "OpenCode releases and advisories" --force
+          gh issue list --label upstream --state all --limit 1000 --json title --jq '.[].title' > "$RUNNER_TEMP/known.txt"
+          jq -c '.[]' "$RUNNER_TEMP/issues.json" | while read -r issue; do
+            title=$(jq -r .title <<< "$issue")
+            if grep -qxF -- "$title" "$RUNNER_TEMP/known.txt"; then echo "already reported: $title"; continue; fi
+            jq -r .body <<< "$issue" | gh issue create --title "$title" --label upstream --body-file -
+          done

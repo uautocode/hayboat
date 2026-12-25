@@ -1,0 +1,115 @@
+name: CI
+
+# These jobs may use the network, for example to install packages. The promise that a build downloads nothing is about
+# release builds, which tools/release.sh makes and checks on the maintainer's machine.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  repository:
+    name: Scripts, secrets and licences
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Shell scripts
+        run: shellcheck -S warning tools/*.sh
+      - name: Licences
+        run: python3 tools/check-licences.py
+      - name: Secrets, in every commit
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -fsSL -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git . --config .gitleaks.toml --redact --no-banner
+
+  test:
+    name: Test (${{ matrix.group }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { group: core, packages: core }
+          - { group: tui, packages: tui }
+          - { group: cli, packages: cli }
+          - { group: server, packages: server simulation client }
+          - group: rest
+            packages: util schema theme codemode http-recorder httpapi-codegen script protocol ai plugin latex merman ui
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      # One interface test starts Node, and needs a version with module.registerHooks.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tools/bun-cache
+          key: bun-${{ runner.os }}-${{ hashFiles('hayboat/bun.lock') }}
+      - name: Install packages
+        run: |
+          . tools/env.sh
+          cd hayboat
+          bun install --frozen-lockfile
+      - name: Typecheck and test
+        env:
+          PACKAGES: ${{ matrix.packages }}
+        run: |
+          # shellcheck disable=SC2086
+          tools/check.sh ci all $PACKAGES || { cat work/check/ci/summary.txt; tail -n 80 work/check/ci/*.log; exit 1; }
+          cat work/check/ci/summary.txt
+
+  # One name for branch protection to require, whatever the groups above are called.
+  required:
+    name: CI passed
+    if: always()
+    needs: [repository, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do [ "$result" = success ] || exit 1; done
+
+  # Reported, not required: most findings are in packages inherited from OpenCode and are fixed by syncing with it.
+  advisories:
+    name: Dependency advisories (report only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - working-directory: hayboat
+        run: |
+          bun audit > "$RUNNER_TEMP/audit.txt" 2>&1 || true
+          { echo '```'; cat "$RUNNER_TEMP/audit.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -E '^[0-9]+ vulnerabilit|^No vulnerabilit' "$RUNNER_TEMP/audit.txt" || tail -n 5 "$RUNNER_TEMP/audit.txt"

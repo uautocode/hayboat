@@ -1,0 +1,24 @@
+{
+  // hayboat config. install.sh copies this to ~/.config/hayboat/opencode.jsonc.
+  //
+  // Model servers. Add one with:   hayboat models add http://HOST:PORT
+  // (or /servers inside hayboat). llama.cpp, Ollama, LM Studio and vLLM are recognised;
+  // any other OpenAI-compatible server is saved as "openai-server". The model names,
+  // context size and tool support are read from the server.
+  //
+  // By hand, one server of a kind goes under the kind's own name:
+  //   "llamacpp": { "settings": { "baseURL": "http://10.0.0.5:8080/v1" } }
+  // and any further server under a name of your choice, with its kind in "server"
+  // ("llamacpp", "ollama", "lmstudio", "vllm" or "openai"):
+  //   "coder": { "server": "llamacpp", "settings": { "baseURL": "http://10.0.0.6:8080/v1" } }
+  "providers": {},
+
+  // hayboat connects only to this machine, to the model servers above, to remote MCP
+  // servers named in this file, and to the hosts listed here. Everything else is refused.
+  // Change the list with:   hayboat network allow HOST   /   hayboat network remove HOST
+  // (or /network inside hayboat).
+  // Examples: "git.corp.local", "*.corp.local", "10.50.0.0/16", "wiki.corp.local:8443".
+  "network": {
+    "allow": []
+  }
+}

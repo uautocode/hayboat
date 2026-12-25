@@ -1,0 +1,39 @@
+# Host names that appear as text inside the hayboat binary, beyond those the Bun runtime itself contains.
+# tools/scan-hosts.sh fails the release when the binary names a host that is not listed here, so every new
+# name gets looked at once. A name here is not a contact: the network policy refuses all of these unless the
+# user allows them. Format: host <tab> why it is there.
+ai-sdk.local	placeholder base address inside the model-request library
+effect.invalid	placeholder address inside the Effect library
+example.com	example in help text and library documentation
+foo.com	example in library documentation
+opencode.local	placeholder address the client uses for requests that never leave the process
+registry.mycorp.com	example in the npm configuration library
+kubernetes.default.svc	Effect cluster library, Kubernetes discovery; not used by hayboat
+api.openai.com	not an address hayboat contacts: a text compared with a provider's own baseURL to choose request fields, and the address the built-in test simulator answers in-process. No provider defaults to it
+opencode.ai	"$schema" identifiers of config and theme files, and a host-name comparison; never fetched
+models.invalid	fixture address of the built-in simulation mode (OPENCODE_SIMULATE), answered inside the process; a reserved name that never resolves
+raw.githubusercontent.com	keys of the embedded grammar list (each is mapped to a file inside the binary) and npm git-host templates
+codeload.github.com	npm git-host templates, used only to install a plugin from a git address
+gist.github.com	npm git-host templates
+gist.githubusercontent.com	npm git-host templates
+fulcio.sigstore.dev	npm package-signature library; used only when installing a plugin from a registry
+rekor.sigstore.dev	npm package-signature library
+tuf-repo-cdn.sigstore.dev	npm package-signature library
+cdn.jsdelivr.net	script address in the server's optional API reference page; loaded by a browser, not by hayboat
+bit.ly	link in a library error message
+npm.im	link in a library error message
+mths.be	link in a library comment
+babel.dev	link in a library error message
+babeljs.io	link in a library error message
+docs.rs	link in a library comment
+encoding.spec.whatwg.org	link in a library comment
+json-schema.org	JSON Schema dialect identifiers
+spec.openapis.org	OpenAPI dialect identifier
+standardschema.dev	link in a library comment
+ns.adobe.com	XML namespace identifier
+streams.videolan.org	link in a library comment
+www.apache.org	licence text
+www.ibm.com	link in a library comment
+www.pcre.org	link in a library comment
+www.rockauto.com	sample text in a library
+zsh.sourceforge.net	link in shell-completion text

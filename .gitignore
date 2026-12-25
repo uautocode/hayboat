@@ -1,0 +1,6 @@
+# Build tools, caches and run output stay out of the repository.
+/.tools/
+/work/
+/dist/
+/RESX/
+node_modules

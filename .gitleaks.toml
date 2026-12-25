@@ -1,0 +1,19 @@
+# Secret scan settings. Run: gitleaks dir . --config .gitleaks.toml
+title = "hayboat"
+
+[extend]
+useDefault = true
+
+# Made-up values in OpenCode's own tests. Only these exact values are allowed, so a real key in the same files
+# is still reported.
+[[allowlists]]
+description = "test values inherited from OpenCode v2.6.5"
+regexTarget = "line"
+regexes = [
+  '''sk_eleven_live_9876543210''',
+  '''O2onvM62pC1io6jQKm8Nc2UyFXcd4kOmOsBIoYtZ2ik''',
+  '''sk-123456789012345678901234''',
+  '''AIzaSyDHibiBRvJZLsFnPYPoiTwxY4ztQ55yqCE''',
+  '''auth_token=b3BlbmNvZGU6c2VjcmV0''',
+  '''key: "alt\+shift\+down"''',
+]

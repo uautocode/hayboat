@@ -1,0 +1,28 @@
+hayboat
+Copyright 2026 The hayboat authors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE), except for the
+parts listed below, which keep their own licences.
+
+OpenCode
+--------
+hayboat is a modified copy of OpenCode v2.6.5
+(https://github.com/anomalyco/opencode), Copyright (c) 2025 opencode, used under
+the MIT licence. The original licence is kept in hayboat/LICENSE
+(LICENSE-OpenCode in a release archive) and must stay with every copy. Hosted model providers, sharing, remote access, telemetry,
+web search and self-update were removed; a network policy, model-server commands
+and offline packaging were added.
+
+hayboat is not affiliated with, endorsed by or supported by the OpenCode
+project. "OpenCode" is used only to say where the code comes from.
+
+Bundled third-party software
+----------------------------
+In a release archive, vendor/licenses/ is the folder licenses/.
+
+- Bun runtime: vendor/licenses/bun-LICENSE.md
+- ripgrep: vendor/licenses/ripgrep-*
+- Tree-sitter grammars and queries: vendor/licenses/tree-sitter/, one file per
+  source project (MIT, Apache 2.0 or CC0)
+- npm packages: THIRD_PARTY_LICENSES.txt in each release archive
+- Some packages in the source tree carry their own LICENSE file.

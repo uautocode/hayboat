@@ -1,0 +1,1 @@
+The tests in tests/test_inventory.py are failing. Read inventory.py and the tests, fix the bugs in inventory.py (do not change the tests), then run python3 -m pytest -q to confirm all tests pass.
